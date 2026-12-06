@@ -695,7 +695,37 @@
   $('stOpen').addEventListener('click', () => { if (S.openEnds.length) showTab('heal'); });
   ['hSnap'].forEach((id) => $(id).addEventListener('change', () => { refreshPanels(); render(); }));
 
-  function download(name, text, type) {
+  // Inside the Claude artifact viewer, files go through its downloads capability (which doesn't allow .dxf,
+  // so a DXF is delivered inside a .zip). On a normal web host, a plain browser download is used.
+  let dlNS = null;
+  if (window.claude && typeof window.claude.use === 'function') window.claude.use('downloads').then((n) => { dlNS = n; }).catch(() => {});
+  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function zipOne(name, text) { // single stored (uncompressed) file
+    const enc = new TextEncoder(), data = enc.encode(text), fn = enc.encode(name);
+    let crc = 0xffffffff; for (const b of data) crc = CRC[(crc ^ b) & 255] ^ (crc >>> 8); crc = (crc ^ 0xffffffff) >>> 0;
+    const head = (sig, central) => {
+      const h = new DataView(new ArrayBuffer(central ? 46 : 30)); let o = 0;
+      const u32 = (v) => { h.setUint32(o, v, true); o += 4; }, u16 = (v) => { h.setUint16(o, v, true); o += 2; };
+      u32(sig); if (central) u16(20); u16(20); u16(0x0800); u16(0); u16(0); u16(0x21); u32(crc); u32(data.length); u32(data.length); u16(fn.length); u16(0);
+      if (central) { u16(0); u16(0); u16(0); u32(0); u32(0); }
+      return new Uint8Array(h.buffer);
+    };
+    const local = head(0x04034b50, false), cen = head(0x02014b50, true);
+    const end = new DataView(new ArrayBuffer(22)), cdOff = local.length + fn.length + data.length, cdLen = cen.length + fn.length;
+    end.setUint32(0, 0x06054b50, true); end.setUint16(8, 1, true); end.setUint16(10, 1, true); end.setUint32(12, cdLen, true); end.setUint32(16, cdOff, true);
+    return new Blob([local, fn, data, cen, fn, new Uint8Array(end.buffer)]);
+  }
+  async function download(name, text, type) {
+    if (dlNS) {
+      const isDxf = /\.dxf$/i.test(name);
+      try {
+        await dlNS.save(isDxf ? { filename: name.replace(/\.dxf$/i, '') + '.zip', data: zipOne(name, text) } : { filename: name, data: text });
+        if (isDxf) toast('Saved — unzip it to get ' + name);
+      } catch (e) {
+        toast(e && e.code === 'declined' ? 'Download cancelled' : 'Couldn’t save here' + (e && e.message ? ': ' + e.message : ''));
+      }
+      return;
+    }
     const blob = new Blob([text], { type });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = name;
