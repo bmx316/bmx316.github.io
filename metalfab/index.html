@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#0d1117">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="CutForge">
+  <meta name="description" content="Describe a part, tap or lasso to edit it, auto-heal the geometry and export a clean DXF for the xTool MetalFab.">
+  <title>CutForge — DXF designer for xTool MetalFab</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-select" viewBox="0 0 24 24"><path d="M5 3l13 7.5-5.8 1.7L9.700 18z"/></symbol>
+      <symbol id="i-lasso" viewBox="0 0 24 24"><ellipse cx="12" cy="9" rx="8" ry="5.5" stroke-dasharray="3 2.4"/><path d="M7 13.500c-1.500 1.500-1 4 1.500 4.500 1.500.3 2-.8 1.500-2"/></symbol>
+      <symbol id="i-pan" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-2.500 2.500M12 3l2.500 2.500M12 21l-2.500-2.500M12 21l2.500-2.500M3 12l2.500-2.500M3 12l2.500 2.500M21 12l-2.500-2.500M21 12l-2.500 2.500"/></symbol>
+      <symbol id="i-line" viewBox="0 0 24 24"><path d="M5 19 19 5"/><circle cx="5" cy="19" r="1.600"/><circle cx="19" cy="5" r="1.600"/></symbol>
+      <symbol id="i-rect" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1"/></symbol>
+      <symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></symbol>
+      <symbol id="i-poly" viewBox="0 0 24 24"><path d="M4 18 8 6l7 4 5-5v13z"/></symbol>
+      <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.500a5.500 5.500 0 0 1 0 11H11"/></symbol>
+      <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.500a5.500 5.500 0 0 0 0 11H13"/></symbol>
+      <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
+      <symbol id="i-open" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+      <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7.500 10.500 12 15l4.500-4.500M5 19h14"/></symbol>
+      <symbol id="i-new" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14h6"/></symbol>
+      <symbol id="i-heal" viewBox="0 0 24 24"><rect x="2.500" y="8.500" width="19" height="7" rx="3.500" transform="rotate(-45 12 12)"/><path d="M10 10h.01M14 10h.01M10 14h.01M14 14h.01M12 12h.01"/></symbol>
+      <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.500 6.500 4 4"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    </defs>
+  </svg>
+
+  <header class="topbar">
+    <div class="brand">
+      <img class="logo" src="icon.svg" alt="">
+      <div>
+        <h1>CutForge</h1>
+        <p>DXF designer · xTool MetalFab</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="btnNew" title="New design"><svg><use href="#i-new"/></svg><span>New</span></button>
+      <button class="icon-btn" id="btnOpen" title="Open a DXF to edit or heal"><svg><use href="#i-open"/></svg><span>Open DXF</span></button>
+      <input type="file" id="fileInput" accept=".dxf,.json" hidden>
+      <button class="icon-btn" id="btnUndo" title="Undo (Ctrl+Z)"><svg><use href="#i-undo"/></svg></button>
+      <button class="icon-btn" id="btnRedo" title="Redo (Ctrl+Y)"><svg><use href="#i-redo"/></svg></button>
+      <button class="primary" id="btnExport" title="Download DXF"><svg><use href="#i-down"/></svg><span>Export DXF</span></button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="stage" id="stage">
+      <canvas id="canvas"></canvas>
+
+      <div class="toolbar" role="toolbar" aria-label="Tools">
+        <button data-tool="select" class="tool active" title="Tap to select (V)"><svg><use href="#i-select"/></svg><span>Tap</span></button>
+        <button data-tool="lasso" class="tool" title="Draw around shapes to select (L)"><svg><use href="#i-lasso"/></svg><span>Lasso</span></button>
+        <button data-tool="pan" class="tool" title="Pan (H)"><svg><use href="#i-pan"/></svg><span>Pan</span></button>
+        <span class="sep"></span>
+        <button data-tool="line" class="tool" title="Line"><svg><use href="#i-line"/></svg><span>Line</span></button>
+        <button data-tool="rect" class="tool" title="Rectangle"><svg><use href="#i-rect"/></svg><span>Rect</span></button>
+        <button data-tool="circle" class="tool" title="Circle"><svg><use href="#i-circle"/></svg><span>Circle</span></button>
+        <button data-tool="poly" class="tool" title="Polyline — tap points, tap the first point to close"><svg><use href="#i-poly"/></svg><span>Path</span></button>
+        <span class="sep"></span>
+        <button id="btnMulti" class="tool toggle" title="Add to selection instead of replacing it"><svg><use href="#i-plus"/></svg><span>Multi</span></button>
+        <button id="btnFit" class="tool" title="Zoom to fit (F)"><svg><use href="#i-fit"/></svg><span>Fit</span></button>
+      </div>
+
+      <div class="hint" id="hint"></div>
+      <button class="finish-poly" id="btnFinishPoly" hidden>Finish path</button>
+
+      <div class="statusbar">
+        <span id="stCursor">0, 0</span>
+        <span id="stCount">0 shapes</span>
+        <span id="stOpen" class="ok">✓ all closed</span>
+        <span id="stSel"></span>
+        <label class="unit-toggle">Units
+          <select id="unitSel"><option value="mm">mm</option><option value="in">in</option></select>
+        </label>
+        <label class="snap-toggle"><input type="checkbox" id="snapChk" checked> Snap</label>
+      </div>
+    </section>
+
+    <aside class="panel" id="panel">
+      <nav class="tabs" role="tablist">
+        <button class="tab active" data-tab="describe"><svg><use href="#i-chat"/></svg>Describe</button>
+        <button class="tab" data-tab="edit"><svg><use href="#i-edit"/></svg>Edit<b id="selBadge" hidden>0</b></button>
+        <button class="tab" data-tab="heal"><svg><use href="#i-heal"/></svg>Auto-Heal<b id="openBadge" class="warn" hidden>0</b></button>
+      </nav>
+
+      <!-- DESCRIBE -->
+      <div class="tabpane active" data-pane="describe">
+        <p class="lead">Describe the part. With shapes selected, describe the change instead (e.g. <em>“make holes 8mm”</em>, <em>“rotate 45”</em>, <em>“make it 200 wide”</em>).</p>
+        <textarea id="prompt" rows="4" placeholder="e.g. Plate 150 x 100 with 10mm rounded corners and 4 x 8mm holes 12mm from corners"></textarea>
+        <div class="row">
+          <button class="primary grow" id="btnDescribe">Create / apply</button>
+          <label class="chk"><input type="checkbox" id="replaceChk"> Replace design</label>
+        </div>
+        <div class="log" id="log" aria-live="polite"></div>
+        <h3>Try one</h3>
+        <div class="chips" id="examples"></div>
+        <details class="help">
+          <summary>What it understands</summary>
+          <ul>
+            <li><b>Base shapes:</b> plate / rectangle / square, circle / disc, ring / washer / flange (OD, ID), triangle, hexagon / octagon / N-sided polygon (across flats or corners), star, gear (teeth), L bracket, cross, heart.</li>
+            <li><b>Features:</b> holes (size, Ø, M3–M12 clearance), slots, hex/square/star cutouts.</li>
+            <li><b>Placement:</b> at center, in the corners, N from edges, at X,Y, on a N bolt circle, in a row, along top/bottom/left/right edge, R x C grid, N apart.</li>
+            <li><b>Corners:</b> rounded / radius N, chamfered N.</li>
+            <li><b>Units:</b> mm (default), cm, in, ", fractions like 1/4".</li>
+            <li><b>Edits:</b> delete, move 10,5 / move left 20, rotate 45, scale 150%, make it N wide / tall, make holes N, mirror, copy 3 times 20 apart, round corners N, select holes, select all, heal, clear.</li>
+          </ul>
+        </details>
+      </div>
+
+      <!-- EDIT -->
+      <div class="tabpane" data-pane="edit">
+        <div id="editEmpty" class="empty">
+          <p><b>Nothing selected.</b></p>
+          <p>Use <b>Tap</b> to tap a line, or tap inside a closed shape to grab it. Use <b>Lasso</b> to draw around the area you want to change.</p>
+        </div>
+        <div id="editBody" hidden>
+          <p class="sel-summary" id="selSummary"></p>
+          <div class="grid2">
+            <label>X <input type="number" step="any" id="pX"></label>
+            <label>Y <input type="number" step="any" id="pY"></label>
+            <label>Width <input type="number" step="any" id="pW"></label>
+            <label>Height <input type="number" step="any" id="pH"></label>
+          </div>
+          <div class="row tight">
+            <label class="chk"><input type="checkbox" id="lockChk" checked> Keep proportions</label>
+            <label class="chk" title="Stretch moves edges but keeps hole sizes and corner radii"><input type="checkbox" id="stretchChk" checked> Keep holes &amp; radii</label>
+          </div>
+          <div class="grid2" id="circleProps" hidden>
+            <label>Diameter <input type="number" step="any" id="pD"></label>
+            <span class="note" id="circleNote"></span>
+          </div>
+          <div class="btn-grid">
+            <button id="aRotL">⟲ 90°</button>
+            <button id="aRotR">⟳ 90°</button>
+            <button id="aMirH">⇋ Mirror</button>
+            <button id="aMirV">⇅ Flip</button>
+            <button id="aDup">⧉ Duplicate</button>
+            <button id="aDel" class="danger">✕ Delete</button>
+          </div>
+          <div class="row">
+            <label class="inline">Rotate <input type="number" id="rotDeg" value="15" step="any">°</label>
+            <button id="aRot">Apply</button>
+          </div>
+          <div class="row">
+            <label class="inline">Corners <input type="number" id="cornerR" value="3" step="any" min="0"></label>
+            <button id="aRound">Round</button>
+            <button id="aChamfer">Chamfer</button>
+          </div>
+          <div class="row">
+            <label class="inline">Nudge <input type="number" id="nudge" value="1" step="any" min="0"></label>
+            <button class="sq" data-nudge="-1,0">←</button>
+            <button class="sq" data-nudge="0,1">↑</button>
+            <button class="sq" data-nudge="0,-1">↓</button>
+            <button class="sq" data-nudge="1,0">→</button>
+          </div>
+          <p class="tip">Drag a selected shape to move it. Describe tab also edits the selection.</p>
+        </div>
+      </div>
+
+      <!-- HEAL -->
+      <div class="tabpane" data-pane="heal">
+        <p class="lead">Fixes geometry so the MetalFab cuts clean, continuous paths: snaps near-touching ends, closes small gaps, removes duplicate &amp; overlapping lines, joins pieces into closed contours, and removes specks.</p>
+        <div class="issues" id="issues"></div>
+        <div class="grid2">
+          <label>Snap ends within <input type="number" id="hSnap" value="0.05" step="any" min="0"></label>
+          <label>Close gaps up to <input type="number" id="hGap" value="0.5" step="any" min="0"></label>
+          <label>Remove specks under <input type="number" id="hMin" value="0.2" step="any" min="0"></label>
+        </div>
+        <div class="checks">
+          <label class="chk"><input type="checkbox" id="hDup" checked> Remove duplicates</label>
+          <label class="chk"><input type="checkbox" id="hOverlap" checked> Merge overlapping lines</label>
+          <label class="chk"><input type="checkbox" id="hJoin" checked> Join into contours</label>
+          <label class="chk"><input type="checkbox" id="hClose" checked> Close gaps</label>
+          <label class="chk"><input type="checkbox" id="hTiny" checked> Remove specks</label>
+          <label class="chk"><input type="checkbox" id="hSimplify" checked> Merge straight runs</label>
+        </div>
+        <button class="primary wide" id="btnHeal"><svg><use href="#i-heal"/></svg> Auto-Heal <span id="healScope">whole design</span></button>
+        <div class="log" id="healLog"></div>
+        <h3>Export</h3>
+        <div class="grid2">
+          <label>File name <input type="text" id="fileName" value="metalfab-part"></label>
+          <label>DXF style
+            <select id="dxfStyle">
+              <option value="poly">Closed polylines (recommended)</option>
+              <option value="explode">Lines &amp; arcs only</option>
+            </select>
+          </label>
+        </div>
+        <div class="row">
+          <button class="grow" id="btnExport2">Download DXF</button>
+          <button class="grow" id="btnSvg">Download SVG</button>
+          <button class="grow" id="btnSave">Save project</button>
+        </div>
+        <p class="tip">DXF is written as AutoCAD R12 in millimetres — the most widely accepted flavour. Import it into xTool Creative Space and assign cut settings there.</p>
+      </div>
+    </aside>
+  </main>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="core.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
