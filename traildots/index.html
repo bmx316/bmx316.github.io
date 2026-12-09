@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0f1512">
+<meta name="description" content="Ride real Minnesota mountain bike trails and collect virtual dots. Dodge the mosquitoes.">
+<title>Trail Dots MN</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="map"></div>
+
+<!-- Ride HUD -->
+<div id="hud" class="hidden">
+  <div class="hud-top">
+    <div class="hud-score"><span id="h-score">0</span><small id="h-combo"></small></div>
+    <div class="hud-dots"><b id="h-dots">0</b><span>/<span id="h-total">0</span> dots</span></div>
+  </div>
+  <div class="hud-row">
+    <div><b id="h-dist">0.00</b><small id="h-dist-u">mi</small></div>
+    <div><b id="h-time">0:00</b><small>moving</small></div>
+    <div><b id="h-speed">0.0</b><small id="h-speed-u">mph</small></div>
+    <div><b id="h-bites">0</b><small>bites</small></div>
+  </div>
+  <div id="spray-bar" class="hidden"><div id="spray-fill"></div><span>BUG SPRAY</span></div>
+  <div id="gps-warn" class="hidden">Waiting for GPS…</div>
+</div>
+
+<!-- Ride controls -->
+<div id="ride-bar" class="hidden">
+  <button id="b-sound" class="round" aria-label="Sound">🔊</button>
+  <button id="b-pause" class="big">Pause</button>
+  <button id="b-end" class="big danger">End ride</button>
+  <button id="b-center" class="round" aria-label="Recenter">◎</button>
+</div>
+
+<!-- Home / trail picker sheet -->
+<section id="sheet">
+  <div class="grab"></div>
+  <header class="brand">
+    <img src="icon.svg" alt="" width="40" height="40">
+    <div>
+      <h1>Trail Dots <span>MN</span></h1>
+      <p>Ride real trails. Collect every dot. Outrun the mosquitoes.</p>
+    </div>
+    <button id="b-menu" class="round ghost" aria-label="Menu">☰</button>
+  </header>
+
+  <!-- shown once a trail system is loaded -->
+  <div id="sys-panel" class="hidden">
+    <div class="sys-head">
+      <div>
+        <h2 id="sys-name"></h2>
+        <p id="sys-meta"></p>
+      </div>
+      <button id="b-change" class="ghost">Change</button>
+    </div>
+    <div class="cov"><div id="cov-fill"></div></div>
+    <p id="sys-cov" class="muted"></p>
+    <div class="row">
+      <button id="b-start" class="big go">Start ride</button>
+      <button id="b-practice" class="big ghost">Practice</button>
+    </div>
+    <div class="row small">
+      <button id="b-wider" class="link">Search wider</button>
+      <button id="b-refresh" class="link">Refresh trail data</button>
+    </div>
+  </div>
+
+  <!-- trail system picker -->
+  <div id="picker">
+    <div class="row">
+      <button id="b-near" class="big go">📍 Trails near me</button>
+      <button id="b-view" class="big ghost">Load map view</button>
+    </div>
+    <input id="q" type="search" placeholder="Search Minnesota trail systems…" autocomplete="off">
+    <div id="list"></div>
+    <p class="fine">
+      Trail data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>.
+      Ride legal, open trails only. Many Minnesota dirt trails close when wet, so
+      <a href="https://www.morcmtb.org/" target="_blank" rel="noopener">check trail conditions</a> before you go.
+    </p>
+  </div>
+</section>
+
+<!-- Modal (summary / settings / history / help) -->
+<div id="modal" class="hidden" role="dialog" aria-modal="true">
+  <div class="card" id="modal-card"></div>
+</div>
+
+<div id="toast" class="hidden"></div>
+<div id="loading" class="hidden"><div class="spin"></div><p id="loading-msg">Loading…</p></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="trails-mn.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
